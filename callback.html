@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Bowline - Authorizing...</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; margin: 0; background: #f8fafc; color: #334155;
+        }
+        .container { text-align: center; padding: 40px; }
+        .spinner {
+            width: 40px; height: 40px; border: 3px solid #e2e8f0;
+            border-top-color: #2563eb; border-radius: 50%;
+            animation: spin 0.6s linear infinite; margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        h2 { font-size: 18px; margin-bottom: 8px; }
+        p { font-size: 14px; color: #64748b; }
+        .error { color: #dc2626; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="spinner" id="spinner"></div>
+        <h2 id="title">Connecting to WorkDrive...</h2>
+        <p id="message">This window will close automatically.</p>
+    </div>
+    <script>
+    (function() {
+        var params = new URLSearchParams(window.location.search);
+        var code = params.get('code');
+        var error = params.get('error');
+        if (error) {
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('title').textContent = 'Authorization Failed';
+            document.getElementById('title').classList.add('error');
+            document.getElementById('message').textContent = 'Error: ' + error;
+            if (window.opener) {
+                window.opener.postMessage({ type: 'bowline_oauth', error: error }, '*');
+            }
+            return;
+        }
+        if (code && window.opener) {
+            window.opener.postMessage({ type: 'bowline_oauth', code: code }, '*');
+            setTimeout(function() { window.close(); }, 1500);
+        } else if (!code) {
+            document.getElementById('spinner').style.display = 'none';
+            document.getElementById('title').textContent = 'No Authorization Code';
+            document.getElementById('message').textContent = 'No code was received. Please try again from Bowline Settings.';
+        } else {
+            document.getElementById('message').textContent = 'Could not communicate with Bowline. Please close this window and try again.';
+        }
+    })();
+    </script>
+</body>
+</html>
